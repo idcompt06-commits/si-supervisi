@@ -1587,13 +1587,15 @@ function doPost(e) {
                     const parsed = JSON.parse(raw);
                     appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
                     appState.developer = { ...DEFAULT_DEVELOPER, ...(parsed.developer || {}) };
-                    appState.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : [...DEMO_TEACHERS];
-                    appState.supervisions = Array.isArray(parsed.supervisions) ? parsed.supervisions : [...DEMO_SUPERVISIONS];
+                    appState.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : (parsed.isCleared ? [] : [...DEMO_TEACHERS]);
+                    appState.supervisions = Array.isArray(parsed.supervisions) ? parsed.supervisions : (parsed.isCleared ? [] : [...DEMO_SUPERVISIONS]);
+                    appState.isCleared = !!parsed.isCleared;
                 } else {
                     appState.settings = { ...DEFAULT_SETTINGS };
                     appState.developer = { ...DEFAULT_DEVELOPER };
                     appState.teachers = JSON.parse(JSON.stringify(DEMO_TEACHERS));
                     appState.supervisions = JSON.parse(JSON.stringify(DEMO_SUPERVISIONS));
+                    appState.isCleared = false;
                 }
                 if (!appState.settings.gasUrl || !appState.settings.gasUrl.trim()) {
                     appState.settings.gasUrl = PERMANENT_GAS_URL;
@@ -1603,6 +1605,7 @@ function doPost(e) {
                 appState.developer = { ...DEFAULT_DEVELOPER };
                 appState.teachers = JSON.parse(JSON.stringify(DEMO_TEACHERS));
                 appState.supervisions = JSON.parse(JSON.stringify(DEMO_SUPERVISIONS));
+                appState.isCleared = false;
             }
         }
 
@@ -1617,7 +1620,8 @@ function doPost(e) {
                     settings: appState.settings,
                     developer: appState.developer,
                     teachers: appState.teachers,
-                    supervisions: appState.supervisions
+                    supervisions: appState.supervisions,
+                    isCleared: !!appState.isCleared
                 }));
 
                 // Sinkronisasi otomatis ke Google Apps Script jika diaktifkan
@@ -1692,7 +1696,7 @@ function doPost(e) {
                     return;
                 }
 
-                if (Array.isArray(remoteData.teachers) && Array.isArray(remoteData.supervisions)) {
+                if (remoteData.settings) {
                     isApplyingRemoteFirebase = true;
                     try {
                         appState.settings = {
@@ -1703,8 +1707,10 @@ function doPost(e) {
                             gasSchoolId: appState.settings.gasSchoolId
                         };
                         appState.developer = { ...DEFAULT_DEVELOPER, ...(remoteData.developer || {}) };
-                        appState.teachers = remoteData.teachers;
-                        appState.supervisions = remoteData.supervisions;
+                        appState.isCleared = !!remoteData.isCleared;
+                        // Firebase tidak menyimpan array kosong ([]), sehingga jika null/undefined dianggap []
+                        appState.teachers = Array.isArray(remoteData.teachers) ? remoteData.teachers : [];
+                        appState.supervisions = Array.isArray(remoteData.supervisions) ? remoteData.supervisions : [];
 
                         saveState({ skipAutoSync: true, skipFirebaseSync: true });
                         populateRoleSelectors();
@@ -1727,6 +1733,7 @@ function doPost(e) {
             const schoolKey = sanitizeFirebasePathKey(appState.settings.gasSchoolId);
             firebaseDb.ref(`sisupervisi_workspaces/${schoolKey}`).set({
                 updatedAt: new Date().toISOString(),
+                isCleared: !!appState.isCleared,
                 settings: appState.settings,
                 developer: appState.developer,
                 teachers: appState.teachers,
@@ -2397,6 +2404,7 @@ function doPost(e) {
                 }
             };
 
+            appState.isCleared = false;
             if (id) {
                 const idx = appState.supervisions.findIndex(s => s.id === id);
                 if (idx !== -1) {
@@ -3250,6 +3258,7 @@ function doPost(e) {
                 mapel: document.getElementById('guru-mapel').value.trim()
             };
 
+            appState.isCleared = false;
             if (id) {
                 const idx = appState.teachers.findIndex(t => t.id === id);
                 if (idx !== -1) appState.teachers[idx] = { id, ...payload };
@@ -3269,13 +3278,14 @@ function doPost(e) {
             requirePinAction(() => {
                 openConfirmModal(
                     'Hapus Data Guru?',
-                    'Data pendidik ini akan dihapus dari daftar master sekolah.',
+                    'Data pendidik beserta jadwal supervisi terkait akan dihapus dari daftar sekolah.',
                     () => {
                         appState.teachers = appState.teachers.filter(t => t.id !== id);
+                        appState.supervisions = appState.supervisions.filter(s => s.guruId !== id);
                         saveState();
                         populateRoleSelectors();
                         renderAll();
-                        showToast('Data pendidik berhasil dihapus.');
+                        showToast('Data pendidik & jadwal terkait berhasil dihapus.');
                     }
                 );
             });
@@ -3339,6 +3349,7 @@ function doPost(e) {
                     });
 
                     if (importedCount > 0) {
+                        appState.isCleared = false;
                         saveState();
                         populateRoleSelectors();
                         renderAll();
@@ -3463,6 +3474,7 @@ function doPost(e) {
                 'Muat Data Simulasi Praktik Baik?',
                 'Data saat ini akan diganti dengan 5 contoh data supervisi lengkap untuk keperluan demonstrasi KKKS / KKG.',
                 () => {
+                    appState.isCleared = false;
                     appState.teachers = JSON.parse(JSON.stringify(DEMO_TEACHERS));
                     appState.supervisions = JSON.parse(JSON.stringify(DEMO_SUPERVISIONS));
                     saveState();
@@ -3476,10 +3488,12 @@ function doPost(e) {
         function resetAllData() {
             openConfirmModal(
                 'Kosongkan Seluruh Data?',
-                'Semua data guru dan catatan supervisi di browser akan dikosongkan agar siap dipakai dari awal oleh sekolah Anda.',
+                'Semua data guru dan catatan supervisi di browser & cloud akan dikosongkan agar siap dipakai dari awal oleh sekolah Anda.',
                 () => {
+                    appState.isCleared = true;
                     appState.teachers = [];
                     appState.supervisions = [];
+                    appState.currentRole = 'supervisor';
                     saveState();
                     populateRoleSelectors();
                     renderAll();
