@@ -1587,15 +1587,16 @@ function doPost(e) {
                     const parsed = JSON.parse(raw);
                     appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
                     appState.developer = { ...DEFAULT_DEVELOPER, ...(parsed.developer || {}) };
-                    appState.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : (parsed.isCleared ? [] : [...DEMO_TEACHERS]);
-                    appState.supervisions = Array.isArray(parsed.supervisions) ? parsed.supervisions : (parsed.isCleared ? [] : [...DEMO_SUPERVISIONS]);
-                    appState.isCleared = !!parsed.isCleared;
+                    appState.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : [];
+                    appState.supervisions = Array.isArray(parsed.supervisions) ? parsed.supervisions : [];
+                    appState.isCleared = parsed.isCleared !== undefined ? !!parsed.isCleared : (appState.teachers.length === 0 && appState.supervisions.length === 0);
                 } else {
+                    // Default awal selalu 100% kosong kecuali tombol Mode Uji Coba / Simulasi diklik
                     appState.settings = { ...DEFAULT_SETTINGS };
                     appState.developer = { ...DEFAULT_DEVELOPER };
-                    appState.teachers = JSON.parse(JSON.stringify(DEMO_TEACHERS));
-                    appState.supervisions = JSON.parse(JSON.stringify(DEMO_SUPERVISIONS));
-                    appState.isCleared = false;
+                    appState.teachers = [];
+                    appState.supervisions = [];
+                    appState.isCleared = true;
                 }
                 if (!appState.settings.gasUrl || !appState.settings.gasUrl.trim()) {
                     appState.settings.gasUrl = PERMANENT_GAS_URL;
@@ -1603,9 +1604,9 @@ function doPost(e) {
             } catch (e) {
                 appState.settings = { ...DEFAULT_SETTINGS };
                 appState.developer = { ...DEFAULT_DEVELOPER };
-                appState.teachers = JSON.parse(JSON.stringify(DEMO_TEACHERS));
-                appState.supervisions = JSON.parse(JSON.stringify(DEMO_SUPERVISIONS));
-                appState.isCleared = false;
+                appState.teachers = [];
+                appState.supervisions = [];
+                appState.isCleared = true;
             }
         }
 
@@ -1691,7 +1692,6 @@ function doPost(e) {
             firebaseListenerRef.on('value', (snapshot) => {
                 const remoteData = snapshot.val();
                 if (!remoteData) {
-                    // Jika ruang kerja di Firebase belum ada, unggah state awal saat ini
                     syncFirebasePush();
                     return;
                 }
@@ -1708,9 +1708,9 @@ function doPost(e) {
                         };
                         appState.developer = { ...DEFAULT_DEVELOPER, ...(remoteData.developer || {}) };
                         appState.isCleared = !!remoteData.isCleared;
-                        // Firebase tidak menyimpan array kosong ([]), sehingga jika null/undefined dianggap []
-                        appState.teachers = Array.isArray(remoteData.teachers) ? remoteData.teachers : [];
-                        appState.supervisions = Array.isArray(remoteData.supervisions) ? remoteData.supervisions : [];
+                        // Jika status isCleared aktif, paksa array benar-benar kosong
+                        appState.teachers = remoteData.isCleared ? [] : (Array.isArray(remoteData.teachers) ? remoteData.teachers : []);
+                        appState.supervisions = remoteData.isCleared ? [] : (Array.isArray(remoteData.supervisions) ? remoteData.supervisions : []);
 
                         saveState({ skipAutoSync: true, skipFirebaseSync: true });
                         populateRoleSelectors();
@@ -1736,8 +1736,8 @@ function doPost(e) {
                 isCleared: !!appState.isCleared,
                 settings: appState.settings,
                 developer: appState.developer,
-                teachers: appState.teachers,
-                supervisions: appState.supervisions
+                teachers: appState.teachers.length > 0 ? appState.teachers : { _empty: true },
+                supervisions: appState.supervisions.length > 0 ? appState.supervisions : { _empty: true }
             }).catch(() => {
                 // Tetap aman tersimpan di LocalStorage & GAS jika offline
             });
@@ -3488,16 +3488,18 @@ function doPost(e) {
         function resetAllData() {
             openConfirmModal(
                 'Kosongkan Seluruh Data?',
-                'Semua data guru dan catatan supervisi di browser & cloud akan dikosongkan agar siap dipakai dari awal oleh sekolah Anda.',
+                'Semua data guru dan catatan supervisi di browser, Firebase & Google Sheets akan dikosongkan bersih (0) agar siap dipakai dari awal oleh sekolah Anda.',
                 () => {
                     appState.isCleared = true;
                     appState.teachers = [];
                     appState.supervisions = [];
                     appState.currentRole = 'supervisor';
-                    saveState();
+                    saveState({ skipAutoSync: true });
+                    syncFirebasePush();
+                    syncGasPush(true);
                     populateRoleSelectors();
                     renderAll();
-                    showToast('Data berhasil dikosongkan. Aplikasi siap untuk input data internal sekolah.');
+                    showToast('Seluruh data berhasil dikosongkan bersih (0).');
                 }
             );
         }
