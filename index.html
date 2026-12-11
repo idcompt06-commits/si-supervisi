@@ -265,14 +265,14 @@
                     <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
                     <span>Laporan A4 & Excel</span>
                 </button>
-                <div class="pt-4 pb-1 px-3.5">
+                <div class="admin-only-nav pt-4 pb-1 px-3.5">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Manajemen & Praktik Baik</p>
                 </div>
                 <button onclick="switchTab('guru')" data-tab="guru" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
                     <i data-lucide="users" class="w-5 h-5"></i>
                     <span>Data Master Pendidik</span>
                 </button>
-                <button onclick="switchTab('pengaturan')" data-tab="pengaturan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                <button onclick="switchTab('pengaturan')" data-tab="pengaturan" class="nav-btn admin-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
                     <i data-lucide="sliders" class="w-5 h-5"></i>
                     <span>Pengaturan, Sync & Profil</span>
                 </button>
@@ -346,9 +346,15 @@
                 <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-gold-900">
                     <div class="flex items-center gap-2">
                         <i data-lucide="user-check" class="w-4 h-4 text-gold-600 shrink-0"></i>
-                        <span>Sesi Pendidik Aktif: <strong id="active-teacher-banner-name">Guru</strong>. Anda dapat melihat jadwal pra-observasi, hasil supervisi, membubuhkan tanda tangan, dan memperbarui progres RTL Anda.</span>
+                        <span>Sesi Pendidik Aktif: <strong id="active-teacher-banner-name">Guru</strong>. Anda dapat mengelola tautan perangkat ajar, melihat hasil supervisi, membubuhkan tanda tangan guru, dan memperbarui progres RTL Anda.</span>
                     </div>
-                    <button onclick="logoutToLoginGate()" class="font-bold underline text-gold-800 hover:text-gold-950">Ganti Akun / Keluar</button>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <button type="button" onclick="openTeacherPinModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gold-300 text-gold-900 font-bold hover:bg-gold-100 transition-all">
+                            <i data-lucide="key-round" class="w-3 h-3"></i>
+                            <span>Ubah PIN Saya</span>
+                        </button>
+                        <button type="button" onclick="logoutToLoginGate()" class="font-bold underline text-gold-800 hover:text-gold-950">Ganti Akun / Keluar</button>
+                    </div>
                 </div>
             </div>
 
@@ -599,7 +605,7 @@
                                 <p class="text-xs text-slate-500 mt-0.5">Cetak Berita Acara individu (A4), Rekapitulasi Sekolah (A4), atau ekspor Excel Multi-Sheet (.xlsx)</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2.5">
-                                <button onclick="openPrintSchoolSummary()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+                                <button id="btn-print-school-summary" onclick="openPrintSchoolSummary()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
                                     <i data-lucide="printer" class="w-4 h-4"></i>
                                     <span>Cetak Rekap Sekolah (A4)</span>
                                 </button>
@@ -955,7 +961,7 @@
                 <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
                 <span>Guru</span>
             </button>
-            <button onclick="switchTab('pengaturan')" data-tab="pengaturan" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-medium text-slate-500">
+            <button onclick="switchTab('pengaturan')" data-tab="pengaturan" class="mobile-nav-btn admin-only-nav flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-medium text-slate-500">
                 <i data-lucide="sliders" class="w-5 h-5 mb-0.5"></i>
                 <span>Setelan</span>
             </button>
@@ -1226,8 +1232,8 @@
                 </div>
 
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('modal-pasca')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Simpan Coaching & RTL</button>
+                    <button type="button" onclick="closeModal('modal-pasca')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Tutup</button>
+                    <button id="btn-save-pasca" type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Simpan Coaching & RTL</button>
                 </div>
             </form>
         </div>
@@ -1271,22 +1277,22 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+                    <div id="sig-box-guru" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-[11px] font-bold text-slate-700">Paraf / TTD Pendidik (Guru)</span>
-                            <button type="button" onclick="clearSignature('sig-guru')" class="text-[10px] font-semibold text-rose-600 hover:underline">Hapus</button>
+                            <button type="button" id="btn-clear-sig-guru" onclick="clearSignature('sig-guru')" class="text-[10px] font-semibold text-rose-600 hover:underline">Hapus</button>
                         </div>
                         <canvas id="sig-guru" width="240" height="95" class="sig-canvas w-full h-24 bg-white border border-slate-300 rounded-lg"></canvas>
-                        <p class="text-[10px] text-slate-400 mt-1 text-center">Goreskan tanda tangan di kotak atas</p>
+                        <p id="sig-hint-guru" class="text-[10px] text-slate-400 mt-1 text-center">Goreskan tanda tangan di kotak atas</p>
                     </div>
 
-                    <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
+                    <div id="sig-box-ks" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70">
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-[11px] font-bold text-slate-700">Paraf / TTD Kepala Sekolah</span>
-                            <button type="button" onclick="clearSignature('sig-ks')" class="text-[10px] font-semibold text-rose-600 hover:underline">Hapus</button>
+                            <button type="button" id="btn-clear-sig-ks" onclick="clearSignature('sig-ks')" class="text-[10px] font-semibold text-rose-600 hover:underline">Hapus</button>
                         </div>
                         <canvas id="sig-ks" width="240" height="95" class="sig-canvas w-full h-24 bg-white border border-slate-300 rounded-lg"></canvas>
-                        <p class="text-[10px] text-slate-400 mt-1 text-center">Goreskan tanda tangan di kotak atas</p>
+                        <p id="sig-hint-ks" class="text-[10px] text-slate-400 mt-1 text-center">Goreskan tanda tangan di kotak atas</p>
                     </div>
                 </div>
 
@@ -1471,6 +1477,32 @@ function doPost(e) {
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 11. Modal Ubah PIN Pribadi Guru -->
+    <div id="modal-teacher-pin" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-display font-bold text-base text-slate-900">Ubah PIN Akses Pribadi</h3>
+                <button onclick="closeModal('modal-teacher-pin')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveTeacherPersonalPin(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Lama (Default: 1234)</label>
+                    <input type="password" id="teacher-old-pin" maxlength="6" required placeholder="••••" class="w-full px-3.5 py-2.5 text-sm font-bold tracking-[0.3em] bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Baru (4–6 Digit Angka)</label>
+                    <input type="password" id="teacher-new-pin" maxlength="6" minlength="4" pattern="[0-9]{4,6}" required placeholder="••••" class="w-full px-3.5 py-2.5 text-sm font-bold tracking-[0.3em] bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-teacher-pin')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-sm">Simpan PIN Baru</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1708,7 +1740,7 @@ function doPost(e) {
                 }
                 const teacher = getTeacherById(guruId);
                 const validTeacherPin = String(teacher.pin || '1234');
-                if (pinVal !== validTeacherPin && pinVal !== '1234') {
+                if (pinVal !== validTeacherPin) {
                     showToast('PIN Guru tidak sesuai (PIN default: 1234).', 'error');
                     return;
                 }
@@ -1738,6 +1770,38 @@ function doPost(e) {
             sessionStorage.removeItem(AUTH_SESSION_KEY);
             openLoginGate();
             showToast('Anda telah keluar dari sesi aktif.', 'info');
+        }
+
+        function openTeacherPinModal() {
+            if (appState.currentRole === 'supervisor') return;
+            document.getElementById('teacher-old-pin').value = '';
+            document.getElementById('teacher-new-pin').value = '';
+            openModal('modal-teacher-pin');
+        }
+
+        function saveTeacherPersonalPin(e) {
+            e.preventDefault();
+            if (appState.currentRole === 'supervisor') return;
+            const idx = appState.teachers.findIndex(t => t.id === appState.currentRole);
+            if (idx === -1) return;
+
+            const oldPin = document.getElementById('teacher-old-pin').value.trim();
+            const newPin = document.getElementById('teacher-new-pin').value.trim();
+            const currentPin = String(appState.teachers[idx].pin || '1234');
+
+            if (oldPin !== currentPin) {
+                showToast('PIN lama Anda tidak sesuai!', 'error');
+                return;
+            }
+            if (!/^[0-9]{4,6}$/.test(newPin)) {
+                showToast('PIN baru harus berupa 4 sampai 6 digit angka.', 'error');
+                return;
+            }
+
+            appState.teachers[idx].pin = newPin;
+            saveState();
+            closeModal('modal-teacher-pin');
+            showToast('PIN akses pribadi Anda berhasil diperbarui!');
         }
 
         // =========================================================================
@@ -1853,11 +1917,11 @@ function doPost(e) {
         };
 
         const DEMO_TEACHERS = [
-            { id: 't_1', nama: 'Siti Aminah, S.Pd.SD.', nip: '19850412 201001 2 015', status: 'PNS', mapel: 'Guru Kelas I', wa: '081234567801' },
-            { id: 't_2', nama: 'Rina Wahyuni, S.Pd.', nip: '19900823 201903 2 008', status: 'PNS', mapel: 'Guru Kelas II', wa: '081234567802' },
-            { id: 't_3', nama: 'Ahmad Fauzi, S.Pd.', nip: '19881105 202221 1 004', status: 'PPPK', mapel: 'Guru Kelas IV', wa: '081234567803' },
-            { id: 't_4', nama: 'Nurul Hidayah, S.Pd.I.', nip: '19920214 202321 2 011', status: 'PPPK', mapel: 'Pendidikan Agama Islam', wa: '081234567804' },
-            { id: 't_5', nama: 'Moh. Zainal Abidin, S.Pd.', nip: '19950618 000000 1 002', status: 'Honorer', mapel: 'PJOK', wa: '081234567805' }
+            { id: 't_1', nama: 'Siti Aminah, S.Pd.SD.', nip: '19850412 201001 2 015', status: 'PNS', mapel: 'Guru Kelas I', wa: '081234567801', pin: '1234' },
+            { id: 't_2', nama: 'Rina Wahyuni, S.Pd.', nip: '19900823 201903 2 008', status: 'PNS', mapel: 'Guru Kelas II', wa: '081234567802', pin: '1234' },
+            { id: 't_3', nama: 'Ahmad Fauzi, S.Pd.', nip: '19881105 202221 1 004', status: 'PPPK', mapel: 'Guru Kelas IV', wa: '081234567803', pin: '1234' },
+            { id: 't_4', nama: 'Nurul Hidayah, S.Pd.I.', nip: '19920214 202321 2 011', status: 'PPPK', mapel: 'Pendidikan Agama Islam', wa: '081234567804', pin: '1234' },
+            { id: 't_5', nama: 'Moh. Zainal Abidin, S.Pd.', nip: '19950618 000000 1 002', status: 'Honorer', mapel: 'PJOK', wa: '081234567805', pin: '1234' }
         ];
 
         const DEMO_SUPERVISIONS = [
@@ -2373,6 +2437,10 @@ function doPost(e) {
         };
 
         function switchTab(tabId) {
+            if (appState.currentRole !== 'supervisor' && (tabId === 'guru' || tabId === 'pengaturan')) {
+                tabId = 'dashboard';
+                showToast('Menu tersebut hanya dapat diakses oleh Super Admin / Kepala Sekolah.', 'info');
+            }
             appState.currentTab = tabId;
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             const activeSection = document.getElementById(`tab-${tabId}`);
@@ -2380,16 +2448,18 @@ function doPost(e) {
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabId;
+                const adminCls = btn.classList.contains('admin-only-nav') ? ' admin-only-nav' : '';
                 btn.className = active
-                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-primary-600 text-white shadow-md shadow-primary-950/30'
-                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white';
+                    ? `nav-btn${adminCls} w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-primary-600 text-white shadow-md shadow-primary-950/30`
+                    : `nav-btn${adminCls} w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white`;
             });
 
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabId;
+                const adminCls = btn.classList.contains('admin-only-nav') ? ' admin-only-nav' : '';
                 btn.className = active
-                    ? 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold text-primary-600 bg-primary-50'
-                    : 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-medium text-slate-500';
+                    ? `mobile-nav-btn${adminCls} flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold text-primary-600 bg-primary-50`
+                    : `mobile-nav-btn${adminCls} flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-medium text-slate-500`;
             });
 
             if (TAB_TITLES[tabId]) {
@@ -2433,6 +2503,9 @@ function doPost(e) {
             document.getElementById('sidebar-role-badge').textContent = isSupervisor ? 'Super Admin / KS' : 'Mode Guru';
             document.getElementById('btn-quick-schedule').classList.toggle('hidden', !isSupervisor);
 
+            const btnSummary = document.getElementById('btn-print-school-summary');
+            if (btnSummary) btnSummary.classList.toggle('hidden', !isSupervisor);
+
             document.querySelectorAll('.admin-only-nav').forEach(el => {
                 el.classList.toggle('hidden', !isSupervisor);
             });
@@ -2444,8 +2517,8 @@ function doPost(e) {
                 const t = getTeacherById(newRole);
                 document.getElementById('active-teacher-banner-name').textContent = `${t.nama} (${t.mapel})`;
                 banner.classList.remove('hidden');
-                if (appState.currentTab === 'guru') {
-                    switchTab('supervisi');
+                if (appState.currentTab === 'guru' || appState.currentTab === 'pengaturan') {
+                    switchTab('dashboard');
                     return;
                 }
             }
@@ -2754,7 +2827,7 @@ function doPost(e) {
                                 <span>① Pra-Obs</span>
                             </button>
 
-                            ${g.wa ? `
+                            ${(isSupervisor && g.wa) ? `
                                 <button onclick="sendWhatsAppSchedule('${s.id}')" title="Kirim Pengingat Jadwal via WhatsApp" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all">
                                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                     <span>WA</span>
@@ -2805,6 +2878,11 @@ function doPost(e) {
         }
 
         function openScheduleModal(supId = null) {
+            const isSupervisor = appState.currentRole === 'supervisor';
+            if (!supId && !isSupervisor) {
+                showToast('Penjadwalan supervisi baru hanya dilakukan oleh Kepala Sekolah / Supervisor.', 'info');
+                return;
+            }
             if (appState.teachers.length === 0) {
                 showToast('Tambahkan data pendidik terlebih dahulu di menu Data Master Pendidik.', 'error');
                 return;
@@ -2819,11 +2897,13 @@ function doPost(e) {
             }
 
             if (existing) {
-                document.getElementById('modal-pra-title').textContent = 'Detail & Kesepakatan Pra-Observasi';
+                document.getElementById('modal-pra-title').textContent = isSupervisor
+                    ? 'Detail & Kesepakatan Pra-Observasi'
+                    : 'Pra-Observasi (Unggah Modul Ajar & Catatan Guru)';
                 document.getElementById('pra-sup-id').value = existing.id;
                 document.getElementById('pra-doc-number').value = existing.docNumber || generateDocNumber();
                 guruSelect.value = existing.guruId;
-                guruSelect.disabled = appState.currentRole !== 'supervisor';
+                guruSelect.disabled = !isSupervisor;
                 document.getElementById('pra-tanggal').value = existing.tanggal;
                 document.getElementById('pra-jam').value = existing.jam;
                 document.getElementById('pra-link').value = existing.linkModul || '';
@@ -2851,12 +2931,41 @@ function doPost(e) {
                 document.getElementById('pra-catatan').value = '';
             }
 
+            // Kunci kolom administratif jika yang login adalah Guru (Guru hanya boleh isi Tautan Modul Ajar & Catatan/Harapan Guru)
+            ['pra-doc-number', 'pra-tanggal', 'pra-jam', 'pra-topik', 'pra-fokus'].forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (el) {
+                    el.readOnly = !isSupervisor;
+                    el.classList.toggle('bg-slate-100', !isSupervisor);
+                }
+            });
+            ['chk-atp', 'chk-modul', 'chk-lkpd', 'chk-asesmen'].forEach(chkId => {
+                const el = document.getElementById(chkId);
+                if (el) el.disabled = !isSupervisor;
+            });
+
             openModal('modal-pra');
         }
 
         function savePraObservasi(e) {
             e.preventDefault();
+            const isSupervisor = appState.currentRole === 'supervisor';
             const supId = document.getElementById('pra-sup-id').value;
+
+            if (!isSupervisor) {
+                if (!supId) return;
+                const idx = appState.supervisions.findIndex(s => s.id === supId);
+                if (idx !== -1 && appState.supervisions[idx].guruId === appState.currentRole) {
+                    appState.supervisions[idx].linkModul = document.getElementById('pra-link').value.trim();
+                    appState.supervisions[idx].catatanPra = document.getElementById('pra-catatan').value.trim();
+                    saveState();
+                    closeModal('modal-pra');
+                    renderAll();
+                    showToast('Tautan Modul Ajar & Catatan Guru berhasil diperbarui.');
+                }
+                return;
+            }
+
             const checklist = {
                 atp: document.getElementById('chk-atp').checked,
                 modul: document.getElementById('chk-modul').checked,
@@ -3004,11 +3113,14 @@ function doPost(e) {
         function openPascaModal(supId) {
             const sup = appState.supervisions.find(s => s.id === supId);
             if (!sup) return;
+            const isSupervisor = appState.currentRole === 'supervisor';
             const g = getTeacherById(sup.guruId);
             const calc = calculateSupervisiScore(sup.scores);
 
             document.getElementById('pasca-sup-id').value = sup.id;
-            document.getElementById('pasca-guru-header').textContent = `Coaching TIRTA • ${g.nama}`;
+            document.getElementById('pasca-guru-header').textContent = isSupervisor
+                ? `Coaching TIRTA • ${g.nama}`
+                : `Hasil Coaching TIRTA & RTL • ${g.nama} (Lihat Saja)`;
             document.getElementById('pasca-score-summary').innerHTML = `
                 <div>
                     <span class="text-slate-600">Capaian Observasi Kelas:</span>
@@ -3027,11 +3139,21 @@ function doPost(e) {
             document.getElementById('pasca-rtl-aksi').value = c.rtlAksi || '';
             document.getElementById('pasca-rtl-pendamping').value = c.rtlPendamping || 'Kepala Sekolah & Rekan Sejawat';
 
+            ['pasca-kekuatan', 'pasca-area', 'pasca-refleksi', 'pasca-rtl-target', 'pasca-rtl-aksi', 'pasca-rtl-pendamping'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.readOnly = !isSupervisor;
+            });
+            const selJenis = document.getElementById('pasca-rtl-jenis');
+            if (selJenis) selJenis.disabled = !isSupervisor;
+            const btnSave = document.getElementById('btn-save-pasca');
+            if (btnSave) btnSave.classList.toggle('hidden', !isSupervisor);
+
             openModal('modal-pasca');
         }
 
         function savePascaObservasi(e) {
             e.preventDefault();
+            if (appState.currentRole !== 'supervisor') return;
             const supId = document.getElementById('pasca-sup-id').value;
             const idx = appState.supervisions.findIndex(s => s.id === supId);
             if (idx === -1) return;
@@ -3077,7 +3199,7 @@ function doPost(e) {
         // =========================================================================
         const sigState = {};
 
-        function initSignatureCanvas(canvasId, existingDataUrl) {
+        function initSignatureCanvas(canvasId, existingDataUrl, isLocked = false) {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -3086,7 +3208,7 @@ function doPost(e) {
             ctx.lineCap = 'round';
             ctx.strokeStyle = '#0f172a';
 
-            sigState[canvasId] = { drawing: false, hasStroke: false };
+            sigState[canvasId] = { drawing: false, hasStroke: false, locked: isLocked };
 
             if (existingDataUrl) {
                 const img = new Image();
@@ -3096,6 +3218,20 @@ function doPost(e) {
                 };
                 img.src = existingDataUrl;
             }
+
+            if (isLocked) {
+                canvas.style.cursor = 'not-allowed';
+                canvas.style.opacity = '0.68';
+                canvas.onmousedown = null;
+                canvas.onmousemove = null;
+                canvas.ontouchstart = null;
+                canvas.ontouchmove = null;
+                canvas.ontouchend = null;
+                return;
+            }
+
+            canvas.style.cursor = 'crosshair';
+            canvas.style.opacity = '1';
 
             const getPos = (evt) => {
                 const rect = canvas.getBoundingClientRect();
@@ -3138,11 +3274,12 @@ function doPost(e) {
         }
 
         function clearSignature(canvasId) {
+            if (sigState[canvasId]?.locked) return;
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            sigState[canvasId] = { drawing: false, hasStroke: false };
+            sigState[canvasId] = { drawing: false, hasStroke: false, locked: false };
         }
 
         function renderRtlList() {
@@ -3227,6 +3364,7 @@ function doPost(e) {
             const sup = appState.supervisions.find(s => s.id === supId);
             if (!sup || !sup.coaching) return;
             const g = getTeacherById(sup.guruId);
+            const isSupervisor = appState.currentRole === 'supervisor';
 
             document.getElementById('rtl-sup-id').value = sup.id;
             document.getElementById('rtl-modal-guru').textContent = `${g.nama} (${g.mapel})`;
@@ -3235,10 +3373,24 @@ function doPost(e) {
             document.getElementById('rtl-modal-link').value = sup.coaching.rtlLink || '';
             document.getElementById('rtl-modal-bukti').value = sup.coaching.rtlBukti || '';
 
+            // Kunci kotak tanda tangan lawan peran agar tidak bisa dipalsukan
+            const lockGuruSig = isSupervisor;
+            const lockKsSig = !isSupervisor;
+
+            const btnClearGuru = document.getElementById('btn-clear-sig-guru');
+            const btnClearKs = document.getElementById('btn-clear-sig-ks');
+            const hintGuru = document.getElementById('sig-hint-guru');
+            const hintKs = document.getElementById('sig-hint-ks');
+
+            if (btnClearGuru) btnClearGuru.classList.toggle('hidden', lockGuruSig);
+            if (btnClearKs) btnClearKs.classList.toggle('hidden', lockKsSig);
+            if (hintGuru) hintGuru.textContent = lockGuruSig ? 'Dikunci (Khusus akun Guru ybs)' : 'Goreskan tanda tangan Anda di atas';
+            if (hintKs) hintKs.textContent = lockKsSig ? 'Dikunci (Khusus akun Kepala Sekolah)' : 'Goreskan tanda tangan Anda di atas';
+
             openModal('modal-rtl-update');
             setTimeout(() => {
-                initSignatureCanvas('sig-guru', sup.signatures?.guru || '');
-                initSignatureCanvas('sig-ks', sup.signatures?.ks || '');
+                initSignatureCanvas('sig-guru', sup.signatures?.guru || '', lockGuruSig);
+                initSignatureCanvas('sig-ks', sup.signatures?.ks || '', lockKsSig);
             }, 60);
         }
 
@@ -3255,8 +3407,13 @@ function doPost(e) {
             const cGuru = document.getElementById('sig-guru');
             const cKs = document.getElementById('sig-ks');
             if (!appState.supervisions[idx].signatures) appState.supervisions[idx].signatures = {};
-            appState.supervisions[idx].signatures.guru = sigState['sig-guru']?.hasStroke ? cGuru.toDataURL('image/png') : '';
-            appState.supervisions[idx].signatures.ks = sigState['sig-ks']?.hasStroke ? cKs.toDataURL('image/png') : '';
+
+            if (!sigState['sig-guru']?.locked) {
+                appState.supervisions[idx].signatures.guru = sigState['sig-guru']?.hasStroke ? cGuru.toDataURL('image/png') : '';
+            }
+            if (!sigState['sig-ks']?.locked) {
+                appState.supervisions[idx].signatures.ks = sigState['sig-ks']?.hasStroke ? cKs.toDataURL('image/png') : '';
+            }
 
             saveState();
             closeModal('modal-rtl-update');
@@ -3511,7 +3668,15 @@ function doPost(e) {
                 return;
             }
 
-            const sheet1Rows = appState.supervisions.map((s, i) => {
+            const isSupervisor = appState.currentRole === 'supervisor';
+            const visibleSups = isSupervisor
+                ? appState.supervisions
+                : appState.supervisions.filter(s => s.guruId === appState.currentRole);
+            const visibleAdmSups = isSupervisor
+                ? (appState.adminSupervisions || [])
+                : (appState.adminSupervisions || []).filter(a => a.guruId === appState.currentRole);
+
+            const sheet1Rows = visibleSups.map((s, i) => {
                 const g = getTeacherById(s.guruId);
                 const calc = calculateSupervisiScore(s.scores);
                 return {
@@ -3530,7 +3695,7 @@ function doPost(e) {
                 };
             });
 
-            const sheet2Rows = appState.supervisions.map((s, i) => {
+            const sheet2Rows = visibleSups.map((s, i) => {
                 const g = getTeacherById(s.guruId);
                 const calc = calculateSupervisiScore(s.scores);
                 return {
@@ -3545,7 +3710,7 @@ function doPost(e) {
                 };
             });
 
-            const sheet3Rows = appState.supervisions.filter(s => s.coaching).map((s, i) => {
+            const sheet3Rows = visibleSups.filter(s => s.coaching).map((s, i) => {
                 const g = getTeacherById(s.guruId);
                 const c = s.coaching;
                 return {
@@ -3562,7 +3727,7 @@ function doPost(e) {
                 };
             });
 
-            const sheet4Rows = (appState.adminSupervisions || []).map((adm, i) => {
+            const sheet4Rows = visibleAdmSups.map((adm, i) => {
                 const g = getTeacherById(adm.guruId);
                 const calc = calculateAdminSupScore(adm.scores);
                 return {
@@ -3581,7 +3746,7 @@ function doPost(e) {
             });
 
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Rows), 'Rekapitulasi Sekolah');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Rows), isSupervisor ? 'Rekapitulasi Sekolah' : 'Rekapitulasi Supervisi');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Rows), 'Rincian Skor Per Aspek');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3Rows), 'Monitoring RTL');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet4Rows), 'Supervisi Administrasi');
@@ -4057,12 +4222,14 @@ function doPost(e) {
         function saveGuru(e) {
             e.preventDefault();
             const id = document.getElementById('guru-id').value;
+            const existingTeacher = id ? appState.teachers.find(t => t.id === id) : null;
             const payload = {
                 nama: document.getElementById('guru-nama').value.trim(),
                 nip: document.getElementById('guru-nip').value.trim(),
                 wa: document.getElementById('guru-wa').value.trim(),
                 status: document.getElementById('guru-status').value,
-                mapel: document.getElementById('guru-mapel').value.trim()
+                mapel: document.getElementById('guru-mapel').value.trim(),
+                pin: existingTeacher?.pin || '1234'
             };
 
             appState.isCleared = false;
@@ -4135,7 +4302,8 @@ function doPost(e) {
                             nip: String(r['NIP / NUPTK'] || r['NIP'] || '-').trim(),
                             status: String(r['Status (PNS/PPPK/Honorer)'] || r['Status'] || 'PNS').trim(),
                             mapel: String(r['Kelas / Mapel'] || r['Mapel'] || 'Guru Kelas').trim(),
-                            wa: String(r['No WA'] || r['WA'] || '').trim()
+                            wa: String(r['No WA'] || r['WA'] || '').trim(),
+                            pin: '1234'
                         });
                         added++;
                     });
