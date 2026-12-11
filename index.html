@@ -200,8 +200,8 @@
                 <!-- Field PIN -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-bold text-slate-700">PIN Akses</label>
-                        <span class="text-[11px] text-slate-500">PIN Default: <strong class="text-primary-700">1234</strong></span>
+                        <label class="block text-xs font-bold text-slate-700">PIN Keamanan</label>
+                        <span class="text-[11px] font-medium text-slate-400">PIN Default: <strong class="text-slate-600">1234</strong></span>
                     </div>
                     <div class="relative">
                         <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -334,8 +334,8 @@
                         </div>
                         <button id="btn-quick-schedule" onclick="openScheduleModal()" class="inline-flex items-center gap-1.5 bg-primary-600 hover:bg-primary-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm shadow-primary-600/20 transition-all">
                             <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">Jadwalkan Supervisi</span>
-                            <span class="sm:hidden">Jadwal</span>
+                            <span id="btn-quick-schedule-label-desktop" class="hidden sm:inline">Jadwalkan Supervisi</span>
+                            <span id="btn-quick-schedule-label-mobile" class="sm:hidden">Jadwal</span>
                         </button>
                     </div>
                 </div>
@@ -346,7 +346,7 @@
                 <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-gold-900">
                     <div class="flex items-center gap-2">
                         <i data-lucide="user-check" class="w-4 h-4 text-gold-600 shrink-0"></i>
-                        <span>Sesi Pendidik Aktif: <strong id="active-teacher-banner-name">Guru</strong>. Anda dapat mengelola tautan perangkat ajar, melihat hasil supervisi, membubuhkan tanda tangan guru, dan memperbarui progres RTL Anda.</span>
+                        <span>Sesi Pendidik Aktif: <strong id="active-teacher-banner-name">Guru</strong>. Anda dapat mengajukan/mengatur jadwal supervisi sesuai kesiapan Anda, mengunggah perangkat ajar, menandatangani berita acara, dan memperbarui RTL.</span>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
                         <button type="button" onclick="openTeacherPinModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gold-300 text-gold-900 font-bold hover:bg-gold-100 transition-all">
@@ -1085,18 +1085,51 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kesepakatan Fokus Pengembangan (Area yang Ingin Diobservasi)</label>
-                    <textarea id="pra-fokus" rows="2" required placeholder="Contoh: Penerapan pembelajaran berdiferensiasi proses dan pelibatan aktif murid dalam diskusi kelompok." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700">Kesepakatan Fokus Pengembangan (Area yang Ingin Diobservasi)</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="pra-fokus-preset" onchange="applyPraFokusPreset(this.value)" class="text-[11px] font-medium bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:ring-1 focus:ring-primary-500 max-w-[190px] sm:max-w-[230px]">
+                                <option value="">+ Pilih Rekomendasi Cepat...</option>
+                                <option value="Penerapan pembelajaran berdiferensiasi (konten, proses, produk) sesuai kesiapan belajar murid.">1. Pembelajaran Berdiferensiasi</option>
+                                <option value="Penguatan pertanyaan pemantik terbuka dan diskusi kelompok untuk melatih penalaran kritis murid.">2. Penalaran Kritis & Diskusi Aktif</option>
+                                <option value="Pelaksanaan asesmen formatif selama proses belajar dan pemberian umpan balik konstruktif yang memotivasi.">3. Asesmen Formatif & Umpan Balik</option>
+                                <option value="Penciptaan iklim kelas yang aman, nyaman, inklusif, serta penerapan disiplin positif yang berpihak pada murid.">4. Iklim Kelas & Disiplin Positif</option>
+                                <option value="Pemanfaatan media ajar konkret, LKPD kontekstual, dan teknologi pembelajaran secara efektif dan tepat guna.">5. Media Ajar & LKPD Kontekstual</option>
+                                <option value="Pengelolaan alokasi waktu pendahuluan, kegiatan inti eksploratif, dan refleksi penutup secara proporsional.">6. Manajemen Waktu & Refleksi Akhir</option>
+                            </select>
+                            <button type="button" id="btn-ai-fokus" onclick="generateAiPraFokus()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-700 hover:to-indigo-700 text-white text-[11px] font-bold shadow-2xs transition-all">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                <span>Generate AI</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="pra-fokus" rows="2" required placeholder="Pilih rekomendasi di atas, klik Generate AI, atau ketik manual fokus pengembangan..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Percakapan Pra-Observasi / Harapan Guru</label>
-                    <textarea id="pra-catatan" rows="2" placeholder="Strategi khusus atau kondisi murid yang perlu diketahui supervisor..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700">Catatan Percakapan Pra-Observasi / Harapan Guru</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="pra-catatan-preset" onchange="applyPraCatatanPreset(this.value)" class="text-[11px] font-medium bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:ring-1 focus:ring-primary-500 max-w-[190px] sm:max-w-[230px]">
+                                <option value="">+ Pilih Rekomendasi Catatan...</option>
+                                <option value="Terdapat beberapa murid yang memerlukan pendampingan khusus; mohon masukan terkait efektivitas pembagian kelompok belajar.">1. Pendampingan Murid Beragam</option>
+                                <option value="Harapan guru: memperoleh umpan balik konkret mengenai teknik mengajukan pertanyaan pemantik agar murid lebih berani berpendapat.">2. Harapan Teknik Bertanya</option>
+                                <option value="Perangkat ajar dan LKPD sudah disiapkan; guru ingin memastikan alokasi waktu refleksi di akhir pembelajaran berjalan optimal.">3. Optimalisasi Waktu Refleksi</option>
+                                <option value="Pembelajaran menggunakan media praktik/eksperimen kelompok; mohon pengamatan pada keterlibatan merata seluruh anggota kelompok.">4. Praktik / Eksperimen Kelompok</option>
+                                <option value="Mohon masukan terkait penyusunan rubrik asesmen formatif cepat (KKTP) selama proses diskusi berlangsung.">5. Asesmen Formatif Proses</option>
+                            </select>
+                            <button type="button" id="btn-ai-catatan" onclick="generateAiPraCatatan()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-600 hover:to-amber-700 text-white text-[11px] font-bold shadow-2xs transition-all">
+                                <i data-lucide="wand-2" class="w-3 h-3"></i>
+                                <span>Generate AI</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="pra-catatan" rows="2" placeholder="Pilih rekomendasi di atas, klik Generate AI, atau ketik manual strategi khusus / harapan guru..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
                 </div>
 
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" onclick="closeModal('modal-pra')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-sm">Simpan & Siapkan Observasi</button>
+                    <button type="submit" id="btn-save-pra" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 shadow-sm">Simpan & Siapkan Observasi</button>
                 </div>
             </form>
         </div>
@@ -2501,7 +2534,12 @@ function doPost(e) {
 
             const isSupervisor = newRole === 'supervisor';
             document.getElementById('sidebar-role-badge').textContent = isSupervisor ? 'Super Admin / KS' : 'Mode Guru';
-            document.getElementById('btn-quick-schedule').classList.toggle('hidden', !isSupervisor);
+            const btnQuick = document.getElementById('btn-quick-schedule');
+            if (btnQuick) btnQuick.classList.remove('hidden');
+            const lblDesktop = document.getElementById('btn-quick-schedule-label-desktop');
+            const lblMobile = document.getElementById('btn-quick-schedule-label-mobile');
+            if (lblDesktop) lblDesktop.textContent = isSupervisor ? 'Jadwalkan Supervisi' : 'Ajukan Jadwal';
+            if (lblMobile) lblMobile.textContent = isSupervisor ? 'Jadwal' : 'Ajukan';
 
             const btnSummary = document.getElementById('btn-print-school-summary');
             if (btnSummary) btnSummary.classList.toggle('hidden', !isSupervisor);
@@ -2757,7 +2795,7 @@ function doPost(e) {
                             <i data-lucide="calendar-off" class="w-6 h-6"></i>
                         </div>
                         <p class="font-display font-bold text-sm text-slate-800">Belum ada data siklus supervisi pada filter ini</p>
-                        <p class="text-xs text-slate-500 mt-1">Klik tombol "Jadwalkan Supervisi" untuk memulai tahap Pra-Observasi baru.</p>
+                        <p class="text-xs text-slate-500 mt-1">${isSupervisor ? 'Klik tombol "Jadwalkan Supervisi" untuk memulai tahap Pra-Observasi baru.' : 'Klik tombol "Ajukan Jadwal" di bagian atas untuk menentukan jadwal supervisi sesuai kesiapan Anda.'}</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -2824,7 +2862,7 @@ function doPost(e) {
                         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
                             <button onclick="openScheduleModal('${s.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
                                 <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                                <span>① Pra-Obs</span>
+                                <span>${!isSupervisor && (s.status === 'pra' || s.status === 'observasi') ? '① Atur Jadwal & Pra-Obs' : '① Pra-Obs'}</span>
                             </button>
 
                             ${(isSupervisor && g.wa) ? `
@@ -2879,10 +2917,6 @@ function doPost(e) {
 
         function openScheduleModal(supId = null) {
             const isSupervisor = appState.currentRole === 'supervisor';
-            if (!supId && !isSupervisor) {
-                showToast('Penjadwalan supervisi baru hanya dilakukan oleh Kepala Sekolah / Supervisor.', 'info');
-                return;
-            }
             if (appState.teachers.length === 0) {
                 showToast('Tambahkan data pendidik terlebih dahulu di menu Data Master Pendidik.', 'error');
                 return;
@@ -2899,7 +2933,7 @@ function doPost(e) {
             if (existing) {
                 document.getElementById('modal-pra-title').textContent = isSupervisor
                     ? 'Detail & Kesepakatan Pra-Observasi'
-                    : 'Pra-Observasi (Unggah Modul Ajar & Catatan Guru)';
+                    : 'Atur Jadwal Mandiri & Kesiapan Pra-Observasi';
                 document.getElementById('pra-sup-id').value = existing.id;
                 document.getElementById('pra-doc-number').value = existing.docNumber || generateDocNumber();
                 guruSelect.value = existing.guruId;
@@ -2915,10 +2949,17 @@ function doPost(e) {
                 document.getElementById('pra-fokus').value = existing.fokus || '';
                 document.getElementById('pra-catatan').value = existing.catatanPra || '';
             } else {
-                document.getElementById('modal-pra-title').textContent = 'Jadwal & Kesepakatan Pra-Observasi Baru';
+                document.getElementById('modal-pra-title').textContent = isSupervisor
+                    ? 'Jadwal & Kesepakatan Pra-Observasi Baru'
+                    : 'Ajukan Jadwal Supervisi Mandiri (Sesuai Kesiapan)';
                 document.getElementById('pra-sup-id').value = '';
                 document.getElementById('pra-doc-number').value = generateDocNumber();
-                guruSelect.disabled = false;
+                if (!isSupervisor) {
+                    guruSelect.value = appState.currentRole;
+                    guruSelect.disabled = true;
+                } else {
+                    guruSelect.disabled = false;
+                }
                 document.getElementById('pra-tanggal').value = new Date().toISOString().split('T')[0];
                 document.getElementById('pra-jam').value = '1 - 2 (07.30 - 08.40)';
                 document.getElementById('pra-link').value = '';
@@ -2931,40 +2972,114 @@ function doPost(e) {
                 document.getElementById('pra-catatan').value = '';
             }
 
-            // Kunci kolom administratif jika yang login adalah Guru (Guru hanya boleh isi Tautan Modul Ajar & Catatan/Harapan Guru)
-            ['pra-doc-number', 'pra-tanggal', 'pra-jam', 'pra-topik', 'pra-fokus'].forEach(fieldId => {
+            const isLockedForTeacher = !isSupervisor && existing && (existing.status === 'pasca' || existing.status === 'selesai');
+
+            const docNumEl = document.getElementById('pra-doc-number');
+            if (docNumEl) {
+                docNumEl.readOnly = !isSupervisor;
+                docNumEl.classList.toggle('bg-slate-100', !isSupervisor);
+            }
+
+            ['pra-tanggal', 'pra-jam', 'pra-topik', 'pra-fokus'].forEach(fieldId => {
                 const el = document.getElementById(fieldId);
                 if (el) {
-                    el.readOnly = !isSupervisor;
-                    el.classList.toggle('bg-slate-100', !isSupervisor);
+                    el.readOnly = isLockedForTeacher;
+                    el.classList.toggle('bg-slate-100', isLockedForTeacher);
                 }
             });
             ['chk-atp', 'chk-modul', 'chk-lkpd', 'chk-asesmen'].forEach(chkId => {
                 const el = document.getElementById(chkId);
-                if (el) el.disabled = !isSupervisor;
+                if (el) el.disabled = isLockedForTeacher;
             });
 
+            const fokusPreset = document.getElementById('pra-fokus-preset');
+            const btnAiFokus = document.getElementById('btn-ai-fokus');
+            if (fokusPreset) {
+                fokusPreset.value = '';
+                fokusPreset.disabled = isLockedForTeacher;
+            }
+            if (btnAiFokus) btnAiFokus.classList.toggle('hidden', isLockedForTeacher);
+
+            const catatanPreset = document.getElementById('pra-catatan-preset');
+            if (catatanPreset) catatanPreset.value = '';
+
+            const btnSavePra = document.getElementById('btn-save-pra');
+            if (btnSavePra) {
+                btnSavePra.textContent = isSupervisor
+                    ? 'Simpan & Siapkan Observasi'
+                    : (existing ? 'Simpan Perubahan Jadwal & Pra-Obs' : 'Ajukan Jadwal Supervisi');
+            }
+
             openModal('modal-pra');
+        }
+
+        function applyPraFokusPreset(val) {
+            if (!val) return;
+            const field = document.getElementById('pra-fokus');
+            if (field && !field.readOnly) {
+                field.value = val;
+                field.focus();
+            }
+        }
+
+        function applyPraCatatanPreset(val) {
+            if (!val) return;
+            const field = document.getElementById('pra-catatan');
+            if (field && !field.readOnly) {
+                field.value = val;
+                field.focus();
+            }
+        }
+
+        function generateAiPraFokus() {
+            const field = document.getElementById('pra-fokus');
+            if (!field || field.readOnly) return;
+
+            const topik = (document.getElementById('pra-topik')?.value || '').trim();
+            const guruId = document.getElementById('pra-guru-id')?.value;
+            const guru = guruId ? getTeacherById(guruId) : null;
+            const mapelInfo = guru && guru.mapel && guru.mapel !== '-' ? `pada ${guru.mapel}` : 'di kelas';
+            const topikSnippet = topik ? ` dengan topik "${topik}"` : '';
+
+            const templates = [
+                `Penerapan pembelajaran berdiferensiasi proses dan konten ${mapelInfo}${topikSnippet}, disertai pendampingan aktif bagi murid dengan beragam kesiapan belajar.`,
+                `Penguatan keterlibatan aktif murid melalui pertanyaan pemantik terbuka, diskusi kolaboratif, dan penggunaan LKPD kontekstual ${mapelInfo}${topikSnippet}.`,
+                `Pelaksanaan asesmen formatif selama proses pembelajaran ${mapelInfo}${topikSnippet} serta pemberian umpan balik spesifik dan refleksi akhir bersama murid.`,
+                `Penciptaan iklim kelas yang aman, inklusif, dan menyenangkan ${mapelInfo}${topikSnippet} dengan pemanfaatan media ajar konkret serta manajemen waktu yang proporsional.`
+            ];
+
+            const current = field.value.trim();
+            const candidates = templates.filter(t => t !== current);
+            field.value = candidates[Math.floor(Math.random() * candidates.length)];
+            showToast('Rekomendasi Fokus Pengembangan berhasil di-generate!', 'info');
+        }
+
+        function generateAiPraCatatan() {
+            const field = document.getElementById('pra-catatan');
+            if (!field || field.readOnly) return;
+
+            const topik = (document.getElementById('pra-topik')?.value || '').trim();
+            const fokus = (document.getElementById('pra-fokus')?.value || '').trim();
+            const topikRef = topik ? `pada materi "${topik}"` : 'pada pertemuan ini';
+            const fokusRef = fokus ? `khususnya terkait ${fokus.charAt(0).toLowerCase() + fokus.slice(1).replace(/\.$/, '')}` : 'dalam memfasilitasi keaktifan belajar seluruh murid';
+
+            const templates = [
+                `Guru telah menyiapkan perangkat ajar Kurikulum Merdeka ${topikRef}. Harapan guru: memperoleh umpan balik konstruktif ${fokusRef}.`,
+                `Terdapat variasi kesiapan belajar murid di kelas ${topikRef}; guru menerapkan pengelompokan fleksibel dan berharap masukan supervisor ${fokusRef}.`,
+                `Pembelajaran dirancang interaktif menggunakan media/LKPD kontekstual ${topikRef}. Guru mengharapkan pengamatan objektif ${fokusRef}.`,
+                `Guru ingin memastikan alur kegiatan pendahuluan, eksplorasi inti, asesmen formatif, dan refleksi murid ${topikRef} berjalan selaras dengan kebutuhan belajar murid.`
+            ];
+
+            const current = field.value.trim();
+            const candidates = templates.filter(t => t !== current);
+            field.value = candidates[Math.floor(Math.random() * candidates.length)];
+            showToast('Catatan Pra-Observasi & Harapan Guru berhasil di-generate!', 'info');
         }
 
         function savePraObservasi(e) {
             e.preventDefault();
             const isSupervisor = appState.currentRole === 'supervisor';
             const supId = document.getElementById('pra-sup-id').value;
-
-            if (!isSupervisor) {
-                if (!supId) return;
-                const idx = appState.supervisions.findIndex(s => s.id === supId);
-                if (idx !== -1 && appState.supervisions[idx].guruId === appState.currentRole) {
-                    appState.supervisions[idx].linkModul = document.getElementById('pra-link').value.trim();
-                    appState.supervisions[idx].catatanPra = document.getElementById('pra-catatan').value.trim();
-                    saveState();
-                    closeModal('modal-pra');
-                    renderAll();
-                    showToast('Tautan Modul Ajar & Catatan Guru berhasil diperbarui.');
-                }
-                return;
-            }
 
             const checklist = {
                 atp: document.getElementById('chk-atp').checked,
@@ -2973,6 +3088,58 @@ function doPost(e) {
                 asesmen: document.getElementById('chk-asesmen').checked
             };
             const allChecked = checklist.atp && checklist.modul && checklist.lkpd && checklist.asesmen;
+
+            if (!isSupervisor) {
+                if (supId) {
+                    const idx = appState.supervisions.findIndex(s => s.id === supId);
+                    if (idx !== -1 && appState.supervisions[idx].guruId === appState.currentRole) {
+                        const existing = appState.supervisions[idx];
+                        const canEditSchedule = existing.status === 'pra' || existing.status === 'observasi';
+                        if (canEditSchedule) {
+                            existing.tanggal = document.getElementById('pra-tanggal').value;
+                            existing.jam = document.getElementById('pra-jam').value.trim();
+                            existing.topik = document.getElementById('pra-topik').value.trim();
+                            existing.checklist = checklist;
+                            existing.fokus = document.getElementById('pra-fokus').value.trim();
+                            existing.status = allChecked ? 'observasi' : 'pra';
+                        }
+                        existing.linkModul = document.getElementById('pra-link').value.trim();
+                        existing.catatanPra = document.getElementById('pra-catatan').value.trim();
+                        saveState();
+                        closeModal('modal-pra');
+                        renderAll();
+                        showToast(canEditSchedule
+                            ? 'Jadwal mandiri dan kesiapan Pra-Observasi Anda berhasil diperbarui!'
+                            : 'Tautan Modul Ajar & Catatan Guru berhasil diperbarui.');
+                    }
+                    return;
+                }
+
+                appState.isCleared = false;
+                appState.supervisions.unshift({
+                    id: 'sup_' + Date.now(),
+                    docNumber: generateDocNumber(),
+                    guruId: appState.currentRole,
+                    tanggal: document.getElementById('pra-tanggal').value,
+                    jam: document.getElementById('pra-jam').value.trim(),
+                    linkModul: document.getElementById('pra-link').value.trim(),
+                    topik: document.getElementById('pra-topik').value.trim(),
+                    checklist,
+                    fokus: document.getElementById('pra-fokus').value.trim(),
+                    catatanPra: document.getElementById('pra-catatan').value.trim(),
+                    status: allChecked ? 'observasi' : 'pra',
+                    scores: {},
+                    evidence: {},
+                    generalSummary: '',
+                    coaching: null,
+                    signatures: { guru: '', ks: '' }
+                });
+                saveState();
+                closeModal('modal-pra');
+                renderAll();
+                showToast('Pengajuan jadwal supervisi mandiri berhasil disimpan dan dikirim ke Kepala Sekolah!');
+                return;
+            }
 
             const payload = {
                 docNumber: document.getElementById('pra-doc-number').value.trim(),
@@ -3373,7 +3540,6 @@ function doPost(e) {
             document.getElementById('rtl-modal-link').value = sup.coaching.rtlLink || '';
             document.getElementById('rtl-modal-bukti').value = sup.coaching.rtlBukti || '';
 
-            // Kunci kotak tanda tangan lawan peran agar tidak bisa dipalsukan
             const lockGuruSig = isSupervisor;
             const lockKsSig = !isSupervisor;
 
